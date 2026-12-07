@@ -1,0 +1,31 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Engage"
+config/description="Battleships, in space: against the computer or another player online."
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6")
+config/icon="res://assets/img/seal_aquarian.png"
+
+[autoload]
+
+Service="*res://addons/thicket_sdk/network/service.gd"
+Storage="*res://addons/thicket_sdk/storage/storage.gd"
+Config="*res://addons/thicket_sdk/config.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/thicket_sdk/plugin.cfg")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"

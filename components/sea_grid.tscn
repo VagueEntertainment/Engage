@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://components/sea_grid.gd" id="1_grid"]
+
+[node name="SeaGrid" type="GridContainer"]
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 18
+script = ExtResource("1_grid")
