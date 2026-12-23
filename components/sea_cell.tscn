@@ -1,9 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://components/sea_cell.gd" id="1_cell"]
-[ext_resource type="Texture2D" path="res://assets/img/hit.png" id="2_hit"]
-[ext_resource type="Texture2D" path="res://assets/img/miss.png" id="3_miss"]
-[ext_resource type="Texture2D" path="res://assets/img/target.png" id="4_target"]
 
 [sub_resource type="StyleBoxFlat" id="cell"]
 bg_color = Color(0.05, 0.1, 0.2, 0.55)
@@ -15,22 +12,50 @@ border_color = Color(0.3, 0.6, 0.9, 0.35)
 
 [node name="SeaCell" type="Panel"]
 custom_minimum_size = Vector2(30, 30)
-theme_override_styles/panel = SubResource("cell")
 script = ExtResource("1_cell")
 
-[node name="Ship" type="ColorRect" parent="."]
+[node name="Base" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("cell")
+
+[node name="Hover" type="ColorRect" parent="Base"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.35, 0.65, 1, 0.4)
+
+[node name="Asteroid" type="ColorRect" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = -2.0
-offset_bottom = -2.0
 mouse_filter = 2
-color = Color(0.4, 0.8, 0.5, 0.8)
+color = Color(0.45, 0.35, 0.3, 0.9)
+
+[node name="Ship" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
 
 [node name="Hit" type="TextureRect" parent="."]
 unique_name_in_owner = true
@@ -40,7 +65,6 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("2_hit")
 expand_mode = 1
 
 [node name="Miss" type="TextureRect" parent="."]
@@ -51,7 +75,6 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("3_miss")
 expand_mode = 1
 
 [node name="Target" type="TextureRect" parent="."]
@@ -62,8 +85,8 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("4_target")
 expand_mode = 1
 
 [connection signal="gui_input" from="." to="." method="_on_gui_input"]
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="." to="." method="_on_mouse_exited"]

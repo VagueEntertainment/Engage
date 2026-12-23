@@ -6,25 +6,32 @@ extends RefCounted
 const Fleet = preload("res://game/fleet.gd")
 const Maps = preload("res://game/maps.gd")
 
+const RACES = ["aquarian", "gormok"]
 var map := "open"
 var blocked := {}
 var specs := [{}, {}]    # each seat's fleet spec
 var fleets := [{}, {}]   # each seat's cell -> ship
 var shots := [{}, {}]    # shots fired BY each seat: cell -> "hit" or "miss"
+var races := ["aquarian", "gormok"]  # each seat's chosen race
 var turn := 0
 var winner := -1
+
+static func other_race(race:String) -> String:
+	return "gormok" if race == "aquarian" else "aquarian"
 
 func _init(m:String = "open") -> void:
 	map = m if Maps.MAPS.has(m) else "open"
 	blocked = Maps.blocked(map)
 
-## Places seat's fleet; "" or what's wrong.
-func place(seat:int, spec:Dictionary) -> String:
+## Places seat's fleet, with the seat's chosen race; "" or what's wrong.
+func place(seat:int, spec:Dictionary, race:String = "") -> String:
 	var l = Fleet.layout(spec, blocked)
 	if l is String:
 		return l
 	specs[seat] = spec
 	fleets[seat] = l
+	if race in RACES:
+		races[seat] = race
 	return ""
 
 func ready() -> bool:
@@ -69,8 +76,10 @@ func view(seat:int) -> Dictionary:
 	var revealed = {}
 	for ship in enemy_sunk:
 		revealed[ship] = specs[1 - seat][ship]
+	var own_race = races[seat]
 	return {"seat": seat, "map": map, "fleet": specs[seat], "incoming": shots[1 - seat].duplicate(), "outgoing": shots[seat].duplicate(),
-		"enemy_sunk": revealed, "my_sunk": sunk_of(seat), "turn": turn, "winner": winner, "shots": shots[seat].size()}
+		"enemy_sunk": revealed, "my_sunk": sunk_of(seat), "race": own_race, "enemy_race": other_race(own_race),
+		"turn": turn, "winner": winner, "shots": shots[seat].size()}
 
 ## The computer's shot for seat: next to a hit on a ship not yet sunk if there is one, else a random cell.
 func ai_shot(seat:int, rng:RandomNumberGenerator) -> int:

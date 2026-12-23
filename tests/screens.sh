@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Engage' screens as PNGs, in a virtual display: to see a change. No server.
-#   GODOT=/path/to/godot tests/screens.sh [OUT]
+#   GODOT=/path/to/godot tests/screens.sh [OUT]  (default: ~/Pictures/Screenshots/engage-screens-<date>)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 : "${GODOT:?Set GODOT to a Godot 4.6 binary}"
-OUT=${1:-$HOME/Videos/engage-screens-$(date +%Y-%m-%d-%H%M)}
-WORK=$(mktemp -d -t engage-screens.XXXXXX)
+OUT=${1:-$HOME/Pictures/Screenshots/engage-screens-$(date +%Y-%m-%d-%H%M)}
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}
+mkdir -p "$CACHE"
+WORK=$(mktemp -d "$CACHE/engage-screens.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT"
 rsync -a --exclude .git --exclude .godot --exclude legacy-qt "$HERE/" "$WORK/"

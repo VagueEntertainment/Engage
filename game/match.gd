@@ -22,10 +22,10 @@ var send_view:Callable = func(peer:int, v:Dictionary): show_view.rpc_id(peer, v)
 
 #### Against the computer
 
-func start_vs_computer(map:String, spec:Dictionary) -> String:
+func start_vs_computer(map:String, spec:Dictionary, race:String = "aquarian") -> String:
 	vs_computer = true
 	battle = Battle.new(map)
-	var err = battle.place(0, spec)
+	var err = battle.place(0, spec, race)
 	if err != "":
 		return err
 	battle.place(1, Fleet.random(rng, battle.blocked))
@@ -42,8 +42,8 @@ func join() -> void:
 func choose_map(m:String) -> void:
 	pick_map.rpc_id(1, m)
 
-func send_fleet(m:String, spec:Dictionary) -> void:
-	place_fleet.rpc_id(1, m, spec)
+func send_fleet(m:String, spec:Dictionary, race:String = "aquarian") -> void:
+	place_fleet.rpc_id(1, m, spec, race)
 
 func shoot(cell:int) -> void:
 	if vs_computer:
@@ -96,8 +96,8 @@ func pick_map(m:String) -> void:
 	server_map(multiplayer.get_remote_sender_id(), m)
 
 @rpc("any_peer", "call_remote", "reliable")
-func place_fleet(m:String, spec:Dictionary) -> void:
-	server_place(multiplayer.get_remote_sender_id(), m, spec)
+func place_fleet(m:String, spec:Dictionary, race:String) -> void:
+	server_place(multiplayer.get_remote_sender_id(), m, spec, race)
 
 @rpc("any_peer", "call_remote", "reliable")
 func fire(cell:int) -> void:
@@ -121,14 +121,14 @@ func _send_setup() -> void:
 	for peer in seats:
 		send_view.call(peer, {"phase": "setup", "seat": seats[peer], "map": map, "players": seats.size()})
 
-## A player's fleet, for the map seat 0 chose. A won battle makes way for the next round's.
-func server_place(peer:int, _m:String, spec:Dictionary) -> void:
+## A player's fleet and race, for the map seat 0 chose. A won battle makes way for the next round's.
+func server_place(peer:int, _m:String, spec:Dictionary, race:String = "") -> void:
 	var seat = seat_of(peer)
 	if seat < 0:
 		return
 	if battle == null or battle.winner >= 0:
 		battle = Battle.new(map)
-	var err = battle.place(seat, spec)
+	var err = battle.place(seat, spec, race)
 	if err != "":
 		send_view.call(peer, {"error": err})
 		return

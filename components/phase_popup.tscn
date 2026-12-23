@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://components/phase_popup.gd" id="1_popup"]
+
+[node name="PhasePopup" type="Container"]
+script = ExtResource("1_popup")

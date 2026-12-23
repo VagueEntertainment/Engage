@@ -8,6 +8,16 @@
 [ext_resource type="Texture2D" uid="uid://d2d1v0ebwykgn" path="res://assets/img/seal_aquarian.png" id="6_seal"]
 [ext_resource type="Texture2D" uid="uid://by84dkhfxhdvk" path="res://assets/img/seal_gormok.png" id="7_seal2"]
 [ext_resource type="Texture2D" uid="uid://1f2rk15orslm" path="res://assets/img/stars.png" id="8_stars"]
+[ext_resource type="Script" uid="uid://dxykwyxoud5km" path="res://components/border_button.gd" id="9_border"]
+[ext_resource type="PackedScene" path="res://components/frame_panel.tscn" id="10_frame"]
+[ext_resource type="Texture2D" uid="uid://2hnoijx2ps2m" path="res://assets/img/splash.png" id="11_splash"]
+[ext_resource type="Script" uid="uid://cg34g2t0cuhe6" path="res://components/star_background.gd" id="12_star"]
+[ext_resource type="PackedScene" path="res://components/ship_info.tscn" id="13_shipinfo"]
+[ext_resource type="PackedScene" path="res://components/damage_counters.tscn" id="14_counters"]
+[ext_resource type="PackedScene" path="res://components/damage_list.tscn" id="15_damage"]
+[ext_resource type="PackedScene" path="res://components/ship_selector.tscn" id="16_selector"]
+[ext_resource type="PackedScene" path="res://components/race_card.tscn" id="17_racecard"]
+[ext_resource type="PackedScene" path="res://components/phase_popup.tscn" id="18_phasepopup"]
 
 [node name="Main" type="Control" unique_id=1014873356]
 layout_mode = 3
@@ -42,6 +52,7 @@ grow_vertical = 2
 texture = ExtResource("8_stars")
 expand_mode = 1
 stretch_mode = 1
+script = ExtResource("12_star")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=463394773]
 layout_mode = 1
@@ -50,9 +61,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
+theme_override_constants/margin_left = 48
 theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 24
+theme_override_constants/margin_right = 48
 theme_override_constants/margin_bottom = 16
 
 [node name="Title" type="VBoxContainer" parent="Margin" unique_id=1101311318]
@@ -84,20 +95,24 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 text = "Play the computer"
+script = ExtResource("9_border")
 
 [node name="Online" type="Button" parent="Margin/Title/Menu" unique_id=2033066609]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 tooltip_text = "Another player, through a lobby; the battle runs on the Thicket network"
 text = "Play online"
+script = ExtResource("9_border")
 
 [node name="Store" type="Button" parent="Margin/Title/Menu" unique_id=1177515832]
 layout_mode = 2
 text = "Nebula pack"
+script = ExtResource("9_border")
 
 [node name="HighScores" type="Button" parent="Margin/Title/Menu" unique_id=469464452]
 layout_mode = 2
 text = "High scores"
+script = ExtResource("9_border")
 
 [node name="TournamentNote" type="Label" parent="Margin/Title/Menu" unique_id=498039430]
 unique_name_in_owner = true
@@ -109,52 +124,99 @@ autowrap_mode = 3
 
 [node name="LoginPanel" parent="Margin/Title/Menu" unique_id=175376518 instance=ExtResource("3_login")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="Quit" type="Button" parent="Margin/Title/Menu" unique_id=670905485]
 layout_mode = 2
-size_flags_horizontal = 0
 text = "Quit"
+script = ExtResource("9_border")
 
-[node name="Online" type="VBoxContainer" parent="Margin" unique_id=202791944]
+[node name="Race" type="CenterContainer" parent="Margin" unique_id=1179986816]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+
+[node name="Body" type="VBoxContainer" parent="Margin/Race" unique_id=511310420]
+layout_mode = 2
+theme_override_constants/separation = 20
 alignment = 1
 
-[node name="OnlineTitle" type="Label" parent="Margin/Online" unique_id=85862491]
+[node name="RaceTitle" type="Label" parent="Margin/Race/Body" unique_id=1300294268]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Choose your fleet"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Margin/Race/Body" unique_id=1555584896]
+layout_mode = 2
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="RaceAquarian" parent="Margin/Race/Body/Cards" unique_id=706841166 instance=ExtResource("17_racecard")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="RaceGormok" parent="Margin/Race/Body/Cards" unique_id=386992491 instance=ExtResource("17_racecard")]
+unique_name_in_owner = true
+layout_mode = 2
+race = "gormok"
+
+[node name="RaceBack" type="Button" parent="Margin/Race/Body" unique_id=9457035]
+custom_minimum_size = Vector2(160, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Main Menu"
+script = ExtResource("9_border")
+
+[node name="Online" type="CenterContainer" parent="Margin" unique_id=202791944]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Frame" parent="Margin/Online" unique_id=1787540689 instance=ExtResource("10_frame")]
+layout_mode = 2
+pad_h = 36.0
+pad_v = 16.0
+
+[node name="Body" type="VBoxContainer" parent="Margin/Online/Frame" unique_id=1514598649]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+alignment = 1
+
+[node name="OnlineTitle" type="Label" parent="Margin/Online/Frame/Body" unique_id=85862491]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Play online"
 horizontal_alignment = 1
 
-[node name="OnlineHelp" type="Label" parent="Margin/Online" unique_id=1910248042]
+[node name="OnlineHelp" type="Label" parent="Margin/Online/Frame/Body" unique_id=1910248042]
 layout_mode = 2
 text = "Both players join the same lobby name. The battle starts when two are in."
 autowrap_mode = 3
 
-[node name="LobbyName" type="LineEdit" parent="Margin/Online" unique_id=465457922]
+[node name="LobbyName" type="LineEdit" parent="Margin/Online/Frame/Body" unique_id=465457922]
 unique_name_in_owner = true
 layout_mode = 2
 text = "engage"
 placeholder_text = "Lobby name"
 max_length = 40
 
-[node name="OnlineButtons" type="HBoxContainer" parent="Margin/Online" unique_id=1081278436]
+[node name="OnlineButtons" type="HBoxContainer" parent="Margin/Online/Frame/Body" unique_id=1081278436]
 layout_mode = 2
 
-[node name="Join" type="Button" parent="Margin/Online/OnlineButtons" unique_id=77662178]
+[node name="Join" type="Button" parent="Margin/Online/Frame/Body/OnlineButtons" unique_id=77662178]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Join"
+script = ExtResource("9_border")
 
-[node name="LeaveLobby" type="Button" parent="Margin/Online/OnlineButtons" unique_id=1406807275]
+[node name="LeaveLobby" type="Button" parent="Margin/Online/Frame/Body/OnlineButtons" unique_id=1406807275]
 layout_mode = 2
 text = "Back"
+script = ExtResource("9_border")
 
-[node name="LobbyStatus" type="Label" parent="Margin/Online" unique_id=1373335555]
+[node name="LobbyStatus" type="Label" parent="Margin/Online/Frame/Body" unique_id=1373335555]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
@@ -165,22 +227,43 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Placement" parent="Margin/Setup" unique_id=1047939759 instance=ExtResource("4_grid")]
-unique_name_in_owner = true
+[node name="PlacementFrame" parent="Margin/Setup" unique_id=2136487724 instance=ExtResource("10_frame")]
 layout_mode = 2
 size_flags_vertical = 4
+inset = 0.07
+pad_h = 0.0
+pad_v = 0.0
 
-[node name="SetupSide" type="VBoxContainer" parent="Margin/Setup" unique_id=371465454]
+[node name="GridAndSelector" type="VBoxContainer" parent="Margin/Setup/PlacementFrame" unique_id=811180267]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Placement" parent="Margin/Setup/PlacementFrame/GridAndSelector" unique_id=1047939759 instance=ExtResource("4_grid")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SetupShipSelector" parent="Margin/Setup/PlacementFrame/GridAndSelector" unique_id=280901549 instance=ExtResource("16_selector")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SideFrame" parent="Margin/Setup" unique_id=804805317 instance=ExtResource("10_frame")]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+pad_h = 32.0
+pad_v = 14.0
+
+[node name="SetupSide" type="VBoxContainer" parent="Margin/Setup/SideFrame" unique_id=371465454]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="SetupTitle" type="Label" parent="Margin/Setup/SetupSide" unique_id=525902864]
+[node name="SetupTitle" type="Label" parent="Margin/Setup/SideFrame/SetupSide" unique_id=525902864]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Place your fleet"
 
-[node name="MapPick" type="OptionButton" parent="Margin/Setup/SetupSide" unique_id=1205950980]
+[node name="MapPick" type="OptionButton" parent="Margin/Setup/SideFrame/SetupSide" unique_id=1205950980]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Asteroid maps come with the Nebula pack"
@@ -195,49 +278,77 @@ popup/item_2/id = 2
 popup/item_3/text = "Nebula drift (Nebula pack)"
 popup/item_3/id = 3
 
-[node name="Placing" type="Label" parent="Margin/Setup/SetupSide" unique_id=725400158]
+[node name="Placing" type="Label" parent="Margin/Setup/SideFrame/SetupSide" unique_id=725400158]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Place: Carrier"
 autowrap_mode = 3
 
-[node name="SetupHint" type="Label" parent="Margin/Setup/SetupSide" unique_id=88845680]
+[node name="SetupHint" type="Label" parent="Margin/Setup/SideFrame/SetupSide" unique_id=88845680]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "Click a cell to place the ship; click a placed ship to move it. R or Rotate turns it."
 autowrap_mode = 3
 
-[node name="FleetButtons" type="HBoxContainer" parent="Margin/Setup/SetupSide" unique_id=1769047012]
+[node name="FleetButtons" type="HBoxContainer" parent="Margin/Setup/SideFrame/SetupSide" unique_id=1769047012]
 layout_mode = 2
 
-[node name="Rotate" type="Button" parent="Margin/Setup/SetupSide/FleetButtons" unique_id=369100751]
+[node name="Rotate" type="Button" parent="Margin/Setup/SideFrame/SetupSide/FleetButtons" unique_id=369100751]
 layout_mode = 2
 text = "Rotate"
+script = ExtResource("9_border")
 
-[node name="RandomFleet" type="Button" parent="Margin/Setup/SetupSide/FleetButtons" unique_id=1404895807]
+[node name="RandomFleet" type="Button" parent="Margin/Setup/SideFrame/SetupSide/FleetButtons" unique_id=1404895807]
 layout_mode = 2
 text = "Random"
+script = ExtResource("9_border")
 
-[node name="ClearFleet" type="Button" parent="Margin/Setup/SetupSide/FleetButtons" unique_id=1179958755]
+[node name="ClearFleet" type="Button" parent="Margin/Setup/SideFrame/SetupSide/FleetButtons" unique_id=1179958755]
 layout_mode = 2
 text = "Clear"
+script = ExtResource("9_border")
 
-[node name="Ready" type="Button" parent="Margin/Setup/SetupSide" unique_id=383112061]
+[node name="Ready" type="Button" parent="Margin/Setup/SideFrame/SetupSide" unique_id=383112061]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 disabled = true
 text = "Engage!"
+script = ExtResource("9_border")
 
-[node name="SetupNote" type="Label" parent="Margin/Setup/SetupSide" unique_id=1156665667]
+[node name="SetupNote" type="Label" parent="Margin/Setup/SideFrame/SetupSide" unique_id=1156665667]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="SetupBack" type="Button" parent="Margin/Setup/SetupSide" unique_id=1573703580]
+[node name="SetupStatus" type="HBoxContainer" parent="Margin/Setup/SideFrame/SetupSide" unique_id=475179074]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SetupShipInfo" parent="Margin/Setup/SideFrame/SetupSide/SetupStatus" unique_id=2120250127 instance=ExtResource("13_shipinfo")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="SetupFleetPanel" type="VBoxContainer" parent="Margin/Setup/SideFrame/SetupSide/SetupStatus" unique_id=1974425109]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="SetupCounters" parent="Margin/Setup/SideFrame/SetupSide/SetupStatus/SetupFleetPanel" unique_id=1383978089 instance=ExtResource("14_counters")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SetupDamageList" parent="Margin/Setup/SideFrame/SetupSide/SetupStatus/SetupFleetPanel" unique_id=2060224028 instance=ExtResource("15_damage")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SetupBack" type="Button" parent="Margin/Setup/SideFrame/SetupSide" unique_id=1573703580]
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Menu"
+script = ExtResource("9_border")
 
 [node name="Battle" type="VBoxContainer" parent="Margin" unique_id=1860434872]
 unique_name_in_owner = true
@@ -261,11 +372,14 @@ layout_mode = 2
 [node name="Surrender" type="Button" parent="Margin/Battle/BattleBar" unique_id=711646368]
 layout_mode = 2
 text = "Leave"
+script = ExtResource("9_border")
+border = 2
 
 [node name="Grids" type="HBoxContainer" parent="Margin/Battle" unique_id=1498510244]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 88
 alignment = 1
 
 [node name="Mine" type="VBoxContainer" parent="Margin/Battle/Grids" unique_id=1476070422]
@@ -275,6 +389,7 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="MySeal" type="TextureRect" parent="Margin/Battle/Grids/Mine/MineTitle" unique_id=267438501]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture = ExtResource("6_seal")
@@ -286,7 +401,14 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Your fleet"
 
-[node name="MyGrid" parent="Margin/Battle/Grids/Mine" unique_id=1563743174 instance=ExtResource("4_grid")]
+[node name="MyGridFrame" parent="Margin/Battle/Grids/Mine" unique_id=2077443812 instance=ExtResource("10_frame")]
+layout_mode = 2
+border = 2
+inset = 0.07
+pad_h = 0.0
+pad_v = 0.0
+
+[node name="MyGrid" parent="Margin/Battle/Grids/Mine/MyGridFrame" unique_id=1563743174 instance=ExtResource("4_grid")]
 unique_name_in_owner = true
 layout_mode = 2
 
@@ -297,6 +419,7 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="TheirSeal" type="TextureRect" parent="Margin/Battle/Grids/Theirs/TheirsTitle" unique_id=660631877]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 texture = ExtResource("7_seal2")
@@ -308,112 +431,182 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Enemy: 6 ships"
 
-[node name="EnemyGrid" parent="Margin/Battle/Grids/Theirs" unique_id=1779732076 instance=ExtResource("4_grid")]
+[node name="EnemyGridFrame" parent="Margin/Battle/Grids/Theirs" unique_id=593915035 instance=ExtResource("10_frame")]
+layout_mode = 2
+border = 2
+inset = 0.07
+pad_h = 0.0
+pad_v = 0.0
+
+[node name="EnemyGrid" parent="Margin/Battle/Grids/Theirs/EnemyGridFrame" unique_id=1779732076 instance=ExtResource("4_grid")]
 unique_name_in_owner = true
 layout_mode = 2
+race = "gormok"
+
+[node name="BattleStatus" type="HBoxContainer" parent="Margin/Battle" unique_id=354954526]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="BattleShipInfo" parent="Margin/Battle/BattleStatus" unique_id=1750449959 instance=ExtResource("13_shipinfo")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+border = 2
+
+[node name="BattleShipSelector" parent="Margin/Battle/BattleStatus" unique_id=1148622355 instance=ExtResource("16_selector")]
+unique_name_in_owner = true
+layout_mode = 2
+border = 2
+
+[node name="BattleFleetPanel" type="VBoxContainer" parent="Margin/Battle/BattleStatus" unique_id=1443554927]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BattleCounters" parent="Margin/Battle/BattleStatus/BattleFleetPanel" unique_id=465288056 instance=ExtResource("14_counters")]
+unique_name_in_owner = true
+layout_mode = 2
+border = 2
+
+[node name="BattleDamageList" parent="Margin/Battle/BattleStatus/BattleFleetPanel" unique_id=1663383608 instance=ExtResource("15_damage")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+border = 2
 
 [node name="BattleNote" type="Label" parent="Margin/Battle" unique_id=1176300731]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Click the enemy's grid to fire (or arrows and Enter / A)."
 
-[node name="End" type="VBoxContainer" parent="Margin" unique_id=1616747562]
+[node name="End" type="CenterContainer" parent="Margin" unique_id=1616747562]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+
+[node name="Frame" parent="Margin/End" unique_id=1060174496 instance=ExtResource("10_frame")]
+layout_mode = 2
+pad_h = 40.0
+pad_v = 20.0
+
+[node name="Body" type="VBoxContainer" parent="Margin/End/Frame" unique_id=1541807909]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
 alignment = 1
 
-[node name="EndTitle" type="Label" parent="Margin/End" unique_id=342055440]
+[node name="EndTitle" type="Label" parent="Margin/End/Frame/Body" unique_id=342055440]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 56
 text = "Victory"
 horizontal_alignment = 1
 
-[node name="EndText" type="Label" parent="Margin/End" unique_id=1467791621]
+[node name="EndText" type="Label" parent="Margin/End/Frame/Body" unique_id=1467791621]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="EndButtons" type="HBoxContainer" parent="Margin/End" unique_id=1516122174]
+[node name="EndButtons" type="HBoxContainer" parent="Margin/End/Frame/Body" unique_id=1516122174]
 layout_mode = 2
 alignment = 1
 
-[node name="NextRound" type="Button" parent="Margin/End/EndButtons" unique_id=1235050267]
+[node name="NextRound" type="Button" parent="Margin/End/Frame/Body/EndButtons" unique_id=1235050267]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
 text = "Next round"
+script = ExtResource("9_border")
 
-[node name="ToMenu" type="Button" parent="Margin/End/EndButtons" unique_id=723368756]
+[node name="ToMenu" type="Button" parent="Margin/End/Frame/Body/EndButtons" unique_id=723368756]
 custom_minimum_size = Vector2(120, 52)
 layout_mode = 2
 text = "Menu"
+script = ExtResource("9_border")
 
-[node name="Store" type="VBoxContainer" parent="Margin" unique_id=40384987]
+[node name="Store" type="CenterContainer" parent="Margin" unique_id=40384987]
 unique_name_in_owner = true
 visible = false
+layout_mode = 2
+
+[node name="Frame" parent="Margin/Store" unique_id=1663586787 instance=ExtResource("10_frame")]
+layout_mode = 2
+pad_h = 40.0
+pad_v = 20.0
+
+[node name="Body" type="VBoxContainer" parent="Margin/Store/Frame" unique_id=109220850]
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
-size_flags_horizontal = 4
 alignment = 1
 
-[node name="PackTitle" type="Label" parent="Margin/Store" unique_id=1075388722]
+[node name="PackTitle" type="Label" parent="Margin/Store/Frame/Body" unique_id=1075388722]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Nebula pack"
 horizontal_alignment = 1
 
-[node name="PackAbout" type="Label" parent="Margin/Store" unique_id=640149571]
+[node name="PackAbout" type="Label" parent="Margin/Store/Frame/Body" unique_id=640149571]
 layout_mode = 2
 text = "Three new sectors to fight in: the Asteroid belt, the Twin suns and the Nebula drift. Asteroids and dust block ships and shots, so every battle plays differently."
 autowrap_mode = 3
 
-[node name="PackPrice" type="Label" parent="Margin/Store" unique_id=1175436128]
+[node name="PackPrice" type="Label" parent="Margin/Store/Frame/Body" unique_id=1175436128]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "–"
 horizontal_alignment = 1
 
-[node name="StoreButtons" type="HBoxContainer" parent="Margin/Store" unique_id=362152088]
+[node name="StoreButtons" type="HBoxContainer" parent="Margin/Store/Frame/Body" unique_id=362152088]
 layout_mode = 2
 alignment = 1
 
-[node name="BuyPack" type="Button" parent="Margin/Store/StoreButtons" unique_id=1889332229]
+[node name="BuyPack" type="Button" parent="Margin/Store/Frame/Body/StoreButtons" unique_id=1889332229]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(160, 52)
 layout_mode = 2
 disabled = true
 text = "Buy"
+script = ExtResource("9_border")
 
-[node name="StoreBack" type="Button" parent="Margin/Store/StoreButtons" unique_id=666986792]
+[node name="StoreBack" type="Button" parent="Margin/Store/Frame/Body/StoreButtons" unique_id=666986792]
 layout_mode = 2
 text = "Back"
+script = ExtResource("9_border")
 
-[node name="StoreNote" type="Label" parent="Margin/Store" unique_id=1905352904]
+[node name="StoreNote" type="Label" parent="Margin/Store/Frame/Body" unique_id=1905352904]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Scores" type="VBoxContainer" parent="Margin" unique_id=1728109351]
+[node name="Scores" type="CenterContainer" parent="Margin" unique_id=1728109351]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ScoresBar" type="HBoxContainer" parent="Margin/Scores" unique_id=1299903275]
+[node name="Frame" parent="Margin/Scores" unique_id=1200084214 instance=ExtResource("10_frame")]
+layout_mode = 2
+pad_h = 40.0
+pad_v = 20.0
+
+[node name="Body" type="VBoxContainer" parent="Margin/Scores/Frame" unique_id=1634801794]
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 
-[node name="ScoresTitle" type="Label" parent="Margin/Scores/ScoresBar" unique_id=713553797]
+[node name="ScoresBar" type="HBoxContainer" parent="Margin/Scores/Frame/Body" unique_id=1299903275]
+layout_mode = 2
+
+[node name="ScoresTitle" type="Label" parent="Margin/Scores/Frame/Body/ScoresBar" unique_id=713553797]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 40
 text = "High scores"
 
-[node name="ScoreMode" type="OptionButton" parent="Margin/Scores/ScoresBar" unique_id=824895561]
+[node name="ScoreMode" type="OptionButton" parent="Margin/Scores/Frame/Body/ScoresBar" unique_id=824895561]
 unique_name_in_owner = true
 layout_mode = 2
 selected = 0
@@ -425,41 +618,75 @@ popup/item_1/id = 1
 popup/item_2/text = "Tournament"
 popup/item_2/id = 2
 
-[node name="ScoresBack" type="Button" parent="Margin/Scores/ScoresBar" unique_id=1244232731]
+[node name="ScoresBack" type="Button" parent="Margin/Scores/Frame/Body/ScoresBar" unique_id=1244232731]
 layout_mode = 2
 text = "Back"
+script = ExtResource("9_border")
 
-[node name="ScoreList" type="VBoxContainer" parent="Margin/Scores" unique_id=1484596710]
+[node name="ScoreList" type="VBoxContainer" parent="Margin/Scores/Frame/Body" unique_id=1484596710]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ScoresNote" type="Label" parent="Margin/Scores" unique_id=1278431547]
+[node name="ScoresNote" type="Label" parent="Margin/Scores/Frame/Body" unique_id=1278431547]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="PhasePopup" parent="." unique_id=1246620992 instance=ExtResource("18_phasepopup")]
+unique_name_in_owner = true
+layout_mode = 0
+
+[node name="Splash" type="ColorRect" parent="." unique_id=236177449]
+unique_name_in_owner = true
+visible = false
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Art" type="TextureRect" parent="Splash" unique_id=668665040]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("11_splash")
+expand_mode = 1
+stretch_mode = 5
 
 [connection signal="problem" from="Match" to="." method="_on_match_problem"]
 [connection signal="view_changed" from="Match" to="." method="show_view"]
-[connection signal="pressed" from="Margin/Title/Menu/VsComputer" to="." method="open_setup" binds= [false]]
-[connection signal="pressed" from="Margin/Title/Menu/Online" to="." method="show_screen" binds= ["Online"]]
+[connection signal="pressed" from="Margin/Title/Menu/VsComputer" to="." method="open_race" binds= [false]]
+[connection signal="pressed" from="Margin/Title/Menu/Online" to="." method="open_race" binds= [true]]
 [connection signal="pressed" from="Margin/Title/Menu/Store" to="." method="open_store"]
 [connection signal="pressed" from="Margin/Title/Menu/HighScores" to="." method="open_scores"]
 [connection signal="changed" from="Margin/Title/Menu/LoginPanel" to="." method="_on_login_changed"]
 [connection signal="pressed" from="Margin/Title/Menu/Quit" to="." method="_on_quit_pressed"]
-[connection signal="pressed" from="Margin/Online/OnlineButtons/Join" to="." method="_on_join_pressed"]
-[connection signal="pressed" from="Margin/Online/OnlineButtons/LeaveLobby" to="." method="leave_online"]
-[connection signal="hovered" from="Margin/Setup/Placement" to="." method="_on_placement_hovered"]
-[connection signal="picked" from="Margin/Setup/Placement" to="." method="_on_placement_picked"]
-[connection signal="item_selected" from="Margin/Setup/SetupSide/MapPick" to="." method="_on_map_pick_item_selected"]
-[connection signal="pressed" from="Margin/Setup/SetupSide/FleetButtons/Rotate" to="." method="rotate_ship"]
-[connection signal="pressed" from="Margin/Setup/SetupSide/FleetButtons/RandomFleet" to="." method="random_fleet"]
-[connection signal="pressed" from="Margin/Setup/SetupSide/FleetButtons/ClearFleet" to="." method="clear_fleet"]
-[connection signal="pressed" from="Margin/Setup/SetupSide/Ready" to="." method="engage"]
-[connection signal="pressed" from="Margin/Setup/SetupSide/SetupBack" to="." method="leave_online"]
+[connection signal="pressed" from="Margin/Race/Body/Cards/RaceAquarian" to="." method="_on_race_picked" binds= ["aquarian"]]
+[connection signal="pressed" from="Margin/Race/Body/Cards/RaceGormok" to="." method="_on_race_picked" binds= ["gormok"]]
+[connection signal="pressed" from="Margin/Race/Body/RaceBack" to="." method="show_screen" binds= ["Title"]]
+[connection signal="pressed" from="Margin/Online/Frame/Body/OnlineButtons/Join" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="Margin/Online/Frame/Body/OnlineButtons/LeaveLobby" to="." method="leave_online"]
+[connection signal="hovered" from="Margin/Setup/PlacementFrame/GridAndSelector/Placement" to="." method="_on_placement_hovered"]
+[connection signal="picked" from="Margin/Setup/PlacementFrame/GridAndSelector/Placement" to="." method="_on_placement_picked"]
+[connection signal="ship_picked" from="Margin/Setup/PlacementFrame/GridAndSelector/SetupShipSelector" to="." method="_on_setup_ship_picked"]
+[connection signal="item_selected" from="Margin/Setup/SideFrame/SetupSide/MapPick" to="." method="_on_map_pick_item_selected"]
+[connection signal="pressed" from="Margin/Setup/SideFrame/SetupSide/FleetButtons/Rotate" to="." method="rotate_ship"]
+[connection signal="pressed" from="Margin/Setup/SideFrame/SetupSide/FleetButtons/RandomFleet" to="." method="random_fleet"]
+[connection signal="pressed" from="Margin/Setup/SideFrame/SetupSide/FleetButtons/ClearFleet" to="." method="clear_fleet"]
+[connection signal="pressed" from="Margin/Setup/SideFrame/SetupSide/Ready" to="." method="engage"]
+[connection signal="pressed" from="Margin/Setup/SideFrame/SetupSide/SetupBack" to="." method="leave_online"]
 [connection signal="pressed" from="Margin/Battle/BattleBar/Surrender" to="." method="leave_online"]
-[connection signal="picked" from="Margin/Battle/Grids/Theirs/EnemyGrid" to="." method="_on_enemy_picked"]
-[connection signal="pressed" from="Margin/End/EndButtons/NextRound" to="." method="next_round"]
-[connection signal="pressed" from="Margin/End/EndButtons/ToMenu" to="." method="leave_online"]
-[connection signal="pressed" from="Margin/Store/StoreButtons/BuyPack" to="." method="_on_buy_pack_pressed"]
-[connection signal="pressed" from="Margin/Store/StoreButtons/StoreBack" to="." method="show_screen" binds= ["Title"]]
-[connection signal="item_selected" from="Margin/Scores/ScoresBar/ScoreMode" to="." method="_on_score_mode_item_selected"]
-[connection signal="pressed" from="Margin/Scores/ScoresBar/ScoresBack" to="." method="show_screen" binds= ["Title"]]
+[connection signal="picked" from="Margin/Battle/Grids/Theirs/EnemyGridFrame/EnemyGrid" to="." method="_on_enemy_picked"]
+[connection signal="ship_picked" from="Margin/Battle/BattleStatus/BattleShipSelector" to="." method="_on_battle_ship_picked"]
+[connection signal="pressed" from="Margin/End/Frame/Body/EndButtons/NextRound" to="." method="next_round"]
+[connection signal="pressed" from="Margin/End/Frame/Body/EndButtons/ToMenu" to="." method="leave_online"]
+[connection signal="pressed" from="Margin/Store/Frame/Body/StoreButtons/BuyPack" to="." method="_on_buy_pack_pressed"]
+[connection signal="pressed" from="Margin/Store/Frame/Body/StoreButtons/StoreBack" to="." method="show_screen" binds= ["Title"]]
+[connection signal="item_selected" from="Margin/Scores/Frame/Body/ScoresBar/ScoreMode" to="." method="_on_score_mode_item_selected"]
+[connection signal="pressed" from="Margin/Scores/Frame/Body/ScoresBar/ScoresBack" to="." method="show_screen" binds= ["Title"]]

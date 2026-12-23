@@ -10,6 +10,12 @@ const Battle = preload("res://game/battle.gd")
 const Pads = preload("res://game/pads.gd")
 const ScoreRow = preload("res://components/score_row.tscn")
 const MODE_ORDER = ["computer", "online", "tournament"]
+const SPLASH_SECONDS := 1.0
+const SPLASH_FADE_SECONDS := 0.4
+const SEALS = {
+	"aquarian": preload("res://assets/img/seal_aquarian.png"),
+	"gormok": preload("res://assets/img/seal_gormok.png"),
+}
 ## Achievements (declare them on the Dashboard with these keys).
 const ACHIEVEMENTS = {
 	"first_victory": "Win a battle",
@@ -35,6 +41,14 @@ var wins := [0, 0]       # rounds won, by seat
 var tournament_points := 0
 var scored := false      # this battle's end has been counted
 var joined := false
+var info_ship := "carrier"       # ship shown in the Setup ship info panel
+var battle_info_ship := "carrier" # ship shown in the Battle ship info panel
+var race := "aquarian"          # the player's chosen race
+var race_next_online := false    # Race screen: choose a race, then open the Online lobby
+var _screen := ""                # the active screen
+var _splash_tween: Tween
+var _enter_tween: Tween
+var _exit_tween: Tween
 
 func _ready() -> void:
 	Config.ensure_loaded()
@@ -48,19 +62,165 @@ func _ready() -> void:
 		print("engage: node-hosted server")
 		return
 	%Placement.build({})
+	_prepare_screen_motion()
 	show_screen("Title")
+	show_splash()
 	Service.request_app_settings()
 	refresh_packs()
 
 #### Screens
 
+## Show the legacy splash screen, then fade it away to reveal the title.
+func show_splash() -> void:
+	_kill_tween(_splash_tween)
+	%Splash.visible = true
+	%Splash.modulate = Color.WHITE
+	_splash_tween = create_tween()
+	_splash_tween.tween_interval(SPLASH_SECONDS)
+	_splash_tween.tween_property(%Splash, "modulate:a", 0.0, SPLASH_FADE_SECONDS)
+	_splash_tween.tween_callback(func(): %Splash.visible = false)
+
 func show_screen(which:String) -> void:
-	for s in [%Title, %Online, %Setup, %Battle, %End, %Store, %Scores]:
-		s.visible = s.name == which
+	var screens = [%Title, %Race, %Online, %Setup, %Battle, %End, %Store, %Scores]
+	var target: Control = null
+	for s in screens:
+		if str(s.name) == which:
+			target = s
+			break
+	if target == null:
+		return
+	if which != _screen:
+		_kill_tween(_enter_tween)
+		_kill_tween(_exit_tween)
+		var old_root: Control = null
+		if _screen != "":
+			for s in screens:
+				if str(s.name) == _screen:
+					old_root = s
+					break
+		var old_motion: Array = _motion_for(old_root) if old_root != null else []
+		for s in screens:
+			if s == target:
+				s.visible = true
+				s.process_mode = Node.PROCESS_MODE_INHERIT
+				_reset_motion(s)
+			elif s == old_root and !old_motion.is_empty():
+				s.visible = true
+				s.process_mode = Node.PROCESS_MODE_DISABLED
+			else:
+				s.visible = false
+				s.process_mode = Node.PROCESS_MODE_INHERIT
+				_reset_motion(s)
+		if !old_motion.is_empty():
+			_animate_exit(old_root)
+		if !_motion_for(target).is_empty():
+			_animate_enter(target)
+		if which == "Setup":
+			%PhasePopup.show_message("Placement Phase:", 1)
+		elif which == "Battle":
+			%PhasePopup.show_message("Battle Phase:", 2)
+		else:
+			%PhasePopup.hide_now()
+		_screen = which
 	if which == "Title":
 		%VsComputer.grab_focus()
 		%TournamentNote.visible = tournament
 		%TournamentNote.text = "Tournament: best of %d rounds" % rounds
+	elif which == "Race":
+		%RaceAquarian.grab_focus()
+
+## Legacy Placement/Targeting enter/exit motion: [node, "scale" or "alpha", seconds].
+func _motion_for(root:Node) -> Array:
+	match str(root.name):
+		"Setup":
+			return [
+				[%Setup.get_node("PlacementFrame"), "scale", 0.5],
+				[%Setup.get_node("SideFrame"), "alpha", 0.65],
+				[%SetupShipInfo, "scale", 0.75],
+				[%SetupDamageList, "scale", 0.85],
+				[%SetupCounters, "scale", 0.65],
+				[%SetupShipSelector, "alpha", 0.65],
+			]
+		"Battle":
+			return [
+				[%Grids, "scale", 0.5],
+				[%Battle.get_node("BattleBar"), "alpha", 0.65],
+				[%BattleNote, "alpha", 0.65],
+				[%BattleShipInfo, "scale", 0.75],
+				[%BattleDamageList, "scale", 0.85],
+				[%BattleCounters, "scale", 0.65],
+				[%BattleShipSelector, "alpha", 0.65],
+			]
+	return []
+
+func _prepare_screen_motion() -> void:
+	for root in [%Setup, %Battle]:
+		for item in _motion_for(root):
+			if item[1] == "scale":
+				var node: Control = item[0]
+				node.resized.connect(_center_pivot.bind(node))
+				_center_pivot(node)
+
+func _center_pivot(node:Control) -> void:
+	node.pivot_offset = node.size * 0.5
+
+func _reset_motion(root:Control) -> void:
+	for item in _motion_for(root):
+		var node: Control = item[0]
+		node.scale = Vector2.ONE
+		node.modulate = Color.WHITE
+
+func _animate_enter(root:Control) -> void:
+	var tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for item in _motion_for(root):
+		var node: Control = item[0]
+		var kind: String = item[1]
+		var secs: float = item[2]
+		if kind == "scale":
+			_center_pivot(node)
+			node.scale = Vector2.ZERO
+			node.modulate = Color.WHITE
+			tw.tween_property(node, "scale", Vector2.ONE, secs)
+		else:
+			node.scale = Vector2.ONE
+			node.modulate.a = 0.0
+			tw.tween_property(node, "modulate:a", 1.0, secs)
+	_enter_tween = tw
+
+func _animate_exit(root:Control) -> void:
+	var tw = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	for item in _motion_for(root):
+		var node: Control = item[0]
+		var kind: String = item[1]
+		var secs: float = item[2]
+		if kind == "scale":
+			_center_pivot(node)
+			tw.tween_property(node, "scale", Vector2.ZERO, secs)
+		else:
+			tw.tween_property(node, "modulate:a", 0.0, secs)
+	tw.chain().tween_callback(func(): _finish_exit(root))
+	_exit_tween = tw
+
+func _finish_exit(root:Control) -> void:
+	root.visible = false
+	root.process_mode = Node.PROCESS_MODE_INHERIT
+	_reset_motion(root)
+
+func _kill_tween(tw:Tween) -> void:
+	if tw != null and tw.is_valid() and tw.is_running():
+		tw.kill()
+
+## Legacy FleetSelect: pick Aquarian or Gormok before playing the computer or going online.
+func open_race(for_online:bool) -> void:
+	race_next_online = for_online
+	show_screen("Race")
+
+func _on_race_picked(chosen:String) -> void:
+	race = chosen if chosen in Battle.RACES else "aquarian"
+	if race_next_online:
+		show_screen("Online")
+	else:
+		open_setup(false)
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
@@ -163,6 +323,7 @@ func open_setup(is_online:bool) -> void:
 func set_map(m:String) -> void:
 	map = m
 	%MapPick.select(Maps.ORDER.find(m))
+	%Placement.race = race
 	%Placement.build(Maps.blocked(m))
 	for ship in spec.keys():
 		if Fleet.layout(_only(ship), Maps.blocked(m)) is String:
@@ -211,6 +372,7 @@ func _on_placement_picked(cell:int) -> void:
 	if taken.has(cell) and taken[cell] is String:
 		spec.erase(taken[cell])
 		placing = Fleet.ORDER.find(taken[cell])
+		info_ship = taken[cell]
 		show_placement()
 		return
 	var ship = current_ship()
@@ -223,6 +385,8 @@ func _on_placement_picked(cell:int) -> void:
 	spec[ship] = [cell, rotation_now]
 	%SetupNote.text = ""
 	_next_unplaced()
+	if current_ship() != "":
+		info_ship = current_ship()
 	show_placement()
 
 func _on_placement_hovered(cell:int) -> void:
@@ -242,19 +406,34 @@ func random_fleet() -> void:
 func clear_fleet() -> void:
 	spec = {}
 	placing = 0
+	info_ship = Fleet.ORDER[0]
 	show_placement()
 
 func show_placement() -> void:
 	var ship = current_ship()
-	var preview = []
+	var preview = {}
 	var ok = true
 	if ship != "" and hover >= 0:
-		preview = Fleet.cells(ship, hover, rotation_now)
+		var cs = Fleet.cells(ship, hover, rotation_now)
+		preview = {ship: [hover, rotation_now]}
 		var taken = occupied()
-		ok = !preview.is_empty() and !preview.any(func(c): return taken.has(c))
+		ok = !cs.is_empty() and !cs.any(func(c): return taken.has(c))
 	%Placement.show_fleet(spec, preview, ok)
 	%Placing.text = "Place: %s (%d %s)" % [Fleet.SHIPS[ship].name, Fleet.SHIPS[ship].cells.size(), "cell" if Fleet.SHIPS[ship].cells.size() == 1 else "cells"] if ship != "" else "Fleet ready."
 	%Ready.disabled = ship != "" or (online and !joined)
+	_update_setup_status()
+
+func _update_setup_status() -> void:
+	%SetupShipInfo.set_ship(info_ship, race)
+	%SetupShipSelector.set_race(race)
+	%SetupShipSelector.select(info_ship)
+	%SetupDamageList.update_fleet(spec, {})
+
+func _on_setup_ship_picked(ship:String) -> void:
+	info_ship = ship
+	if !spec.has(ship):
+		placing = Fleet.ORDER.find(ship)
+	show_placement()
 
 ## The fleet is placed: start the battle (against the computer) or send it to the server.
 func engage() -> void:
@@ -264,9 +443,9 @@ func engage() -> void:
 	if online:
 		%Ready.disabled = true
 		%SetupNote.text = "Waiting for the other player's fleet…"
-		%Match.send_fleet(map, spec)
+		%Match.send_fleet(map, spec, race)
 	else:
-		var err = %Match.start_vs_computer(map, spec)
+		var err = %Match.start_vs_computer(map, spec, race)
 		if err != "":
 			%SetupNote.text = err
 
@@ -362,14 +541,27 @@ func show_view(v:Dictionary) -> void:
 	seat = int(v.get("seat", 0))
 	if map != str(v.get("map", map)):
 		map = str(v.map)
+	var own_race = str(v.get("race", race))
+	if !(own_race in Battle.RACES):
+		own_race = "aquarian"
+	var enemy_race = str(v.get("enemy_race", Battle.other_race(own_race)))
+	if !(enemy_race in Battle.RACES):
+		enemy_race = Battle.other_race(own_race)
+	race = own_race
 	if !%Battle.visible:
 		%MyGrid.build(Maps.blocked(map))
 		%EnemyGrid.build(Maps.blocked(map))
+		battle_info_ship = "carrier"
 		show_screen("Battle")
+	%MyGrid.race = own_race
+	%EnemyGrid.race = enemy_race
+	%MySeal.texture = SEALS[own_race]
+	%TheirSeal.texture = SEALS[enemy_race]
 	%MyGrid.show_fleet(v.get("fleet", {}))
 	%MyGrid.show_shots(v.get("incoming", {}))
 	%EnemyGrid.show_fleet(v.get("enemy_sunk", {}))
 	%EnemyGrid.show_shots(v.get("outgoing", {}))
+	_update_battle_status(v)
 	%MyFleet.text = "Your fleet: %d of 6 ships left" % (6 - v.get("my_sunk", []).size())
 	%TheirFleet.text = "Enemy: %d of 6 ships left" % (6 - v.get("enemy_sunk", {}).size())
 	%Round.text = "Round %d of %d, %d–%d" % [wins[0] + wins[1] + 1, rounds, wins[seat], wins[1 - seat]] if tournament else ""
@@ -379,8 +571,19 @@ func show_view(v:Dictionary) -> void:
 	else:
 		%Turn.text = "Your turn: fire!" if int(v.get("turn", 0)) == seat else ("The computer is aiming…" if !online else "Their turn…")
 
+func _update_battle_status(v:Dictionary) -> void:
+	%BattleShipInfo.set_ship(battle_info_ship, race)
+	%BattleShipSelector.set_race(race)
+	%BattleShipSelector.select(battle_info_ship)
+	%BattleDamageList.update_fleet(v.get("fleet", {}), v.get("incoming", {}))
+
+func _on_battle_ship_picked(ship:String) -> void:
+	battle_info_ship = ship
+	%BattleShipInfo.set_ship(battle_info_ship)
+	%BattleShipSelector.select(battle_info_ship)
+
 func my_turn() -> bool:
-	return %Battle.visible and int(view.get("winner", -1)) < 0 and int(view.get("turn", -1)) == seat
+	return _screen == "Battle" and int(view.get("winner", -1)) < 0 and int(view.get("turn", -1)) == seat
 
 func _on_enemy_picked(cell:int) -> void:
 	if !my_turn():
@@ -391,7 +594,7 @@ func _on_enemy_picked(cell:int) -> void:
 func _on_match_problem(text:String) -> void:
 	%BattleNote.text = text
 	%SetupNote.text = text
-	if %Setup.visible:
+	if _screen == "Setup":
 		%Ready.disabled = false
 
 func battle_over(won:bool, shots:int) -> void:
@@ -491,16 +694,16 @@ func _on_from_peer(_id, type, data) -> void:
 #### Keyboard and controllers: move over a grid, place or fire
 
 func _unhandled_input(event:InputEvent) -> void:
-	if event is InputEventKey and event.pressed and !event.echo and event.physical_keycode == KEY_R and %Setup.visible:
+	if event is InputEventKey and event.pressed and !event.echo and event.physical_keycode == KEY_R and _screen == "Setup":
 		rotate_ship()
 		return
-	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_Y and %Setup.visible:
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_Y and _screen == "Setup":
 		rotate_ship()
 		return
 	var r = Pads.read(event)
 	if r.is_empty():
 		return
-	var grid = %Placement if %Setup.visible else (%EnemyGrid if %Battle.visible else null)
+	var grid = %Placement if _screen == "Setup" else (%EnemyGrid if _screen == "Battle" else null)
 	if grid == null:
 		return
 	var at = Fleet.xy(maxi(grid.cursor, 0))
@@ -510,7 +713,7 @@ func _unhandled_input(event:InputEvent) -> void:
 		"up": at.y = posmod(at.y - 1, Fleet.ROWS)
 		"down": at.y = posmod(at.y + 1, Fleet.ROWS)
 		"accept":
-			if %Setup.visible:
+			if _screen == "Setup":
 				_on_placement_picked(grid.cursor)
 			else:
 				_on_enemy_picked(grid.cursor)
@@ -519,7 +722,7 @@ func _unhandled_input(event:InputEvent) -> void:
 		_:
 			return
 	var cell = Fleet.at(at.x, at.y)
-	if %Setup.visible:
+	if _screen == "Setup":
 		_on_placement_hovered(cell)
 	else:
 		grid.set_cursor(cell)

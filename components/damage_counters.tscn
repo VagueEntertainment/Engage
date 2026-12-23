@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://components/damage_counters.gd" id="1_counters"]
+
+[node name="DamageCounters" type="Container"]
+script = ExtResource("1_counters")
